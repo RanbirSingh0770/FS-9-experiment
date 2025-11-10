@@ -1,0 +1,160 @@
+============================================
+# 📁 PROJECT STRUCTURE: docker-react-app/
+# ============================================
+# docker-react-app/
+# ├── Dockerfile
+# ├── .dockerignore
+# ├── package.json
+# ├── public/
+# │   └── index.html
+# └── src/
+#     ├── index.js
+#     └── App.js
+# ============================================
+
+
+# ============================================
+# 🧱 Dockerfile
+# ============================================
+# Multi-stage build: Node.js (build) + Nginx (serve)
+# Save this as: docker-react-app/Dockerfile
+# ============================================
+FROM node:18-alpine AS build
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+
+FROM nginx:alpine
+RUN rm -rf /usr/share/nginx/html/*
+
+COPY --from=build /app/build /usr/share/nginx/html
+
+EXPOSE 80
+CMD ["nginx", "-g", "daemon off;"]
+
+
+
+# ============================================
+# 🗂️ .dockerignore
+# ============================================
+# Save this as: docker-react-app/.dockerignore
+# ============================================
+node_modules
+build
+.dockerignore
+Dockerfile
+.git
+.gitignore
+README.md
+
+
+
+# ============================================
+# ⚙️ package.json
+# ============================================
+# Save this as: docker-react-app/package.json
+# ============================================
+{
+  "name": "docker-react-app",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "react": "^18.3.0",
+    "react-dom": "^18.3.0",
+    "react-scripts": "5.0.1"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "build": "react-scripts build",
+    "test": "react-scripts test",
+    "eject": "react-scripts eject"
+  }
+}
+
+
+
+# ============================================
+# 🌐 public/index.html
+# ============================================
+# Save this as: docker-react-app/public/index.html
+# ============================================
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dockerized React App</title>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>
+
+
+
+# ============================================
+# ⚛️ src/index.js
+# ============================================
+# Save this as: docker-react-app/src/index.js
+# ============================================
+import React from "react";
+import ReactDOM from "react-dom/client";
+import App from "./App";
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>
+);
+
+
+
+# ============================================
+# 💻 src/App.js
+# ============================================
+# Save this as: docker-react-app/src/App.js
+# ============================================
+import React from "react";
+
+function App() {
+  return (
+    <div
+      style={{
+        textAlign: "center",
+        marginTop: "100px",
+        fontFamily: "Arial, sans-serif",
+      }}
+    >
+      <h1>🚀 Welcome to Dockerized React App!</h1>
+      <p>This React app is running inside a Docker container using a multi-stage build.</p>
+      <p>Served efficiently by Nginx ⚡</p>
+    </div>
+  );
+}
+
+export default App;
+
+
+
+# ============================================
+# 🧩 COMMANDS TO RUN
+# ============================================
+
+# 1️⃣ Build the Docker image
+docker build -t react-app:latest .
+
+# 2️⃣ Run the container
+docker run -d -p 80:80 react-app:latest
+
+# 3️⃣ Visit in browser
+# 👉 http://localhost
+
+# ✅ Output: A lightweight, production-ready Docker container serving your React app.
